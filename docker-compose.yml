@@ -1,0 +1,46 @@
+version: "3.8"
+
+services:
+  # bot запускается напрямую: python bot.py (Docker Hub недоступен для сборки образа)
+  # После появления доступа к registry — раскомментировать блок ниже:
+  # bot:
+  #   build: .
+  #   restart: unless-stopped
+  #   env_file: .env
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-aabot}
+      POSTGRES_USER: ${POSTGRES_USER:-aabot}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-aabot_pass}
+    volumes:
+      - ./pgdata:/var/lib/postgresql/data
+      - ./migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-aabot}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    ports:
+      - "127.0.0.1:5432:5432"
+
+  # Раскомментировать для локального dev-стенда infobot
+  # infobot-postgres:
+  #   image: postgres:16-alpine
+  #   restart: unless-stopped
+  #   environment:
+  #     POSTGRES_DB: infobot
+  #     POSTGRES_USER: infobot
+  #     POSTGRES_PASSWORD: infobot_pass
+  #   volumes:
+  #     - infobot_data:/var/lib/postgresql/data
+  #     - ./migrations/infobot_example.sql:/docker-entrypoint-initdb.d/init.sql:ro
+  #   ports:
+  #     - "127.0.0.1:5433:5432"
+
+# volumes не нужны — используются bind mounts на ./pgdata

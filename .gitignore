@@ -1,0 +1,21 @@
+# Секреты
+.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+
+# Docker данные postgres
+pgdata/
+
+# Логи
+bot.log
+*.log
+
+# Wiki (локальный слой знаний)
+Wiki/
+
+# macOS
+.DS_Store
